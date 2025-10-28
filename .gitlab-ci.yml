@@ -1,0 +1,109 @@
+#绿色高亮显示的部分即为关键词,#标识的即为注释
+stages:    #声明此流水线所包含的所有阶段及其顺序
+  - build
+  - test
+  - deploy
+  - build_artifacts
+  - show_artifacts
+  - s1
+  - s2
+  - s3
+  - s4
+  - s5
+  - s6
+build_job: #以一个变量名开头并标注了stage，则此段落为一个job
+  stage: build #标记此job属于stage阶段
+  #image: gcc:latest
+  before_script:  #before_script关键词指定了在脚本script之前进行的操作
+    - echo "This command before script"
+  #image:关键词可指定该作业选用镜像(一般为编译器镜像)
+  script:  #script指定了脚本操作，对于shell执行器而言此脚本操作即为在命令行进行操作
+    - rm -rf build    #若存在build文件夹则将其删除
+    - echo "This is build" #在日志中输出信息 "This is build"
+  artifacts:   #指定了保存此job的生成文件
+    paths:   #指定保存路径
+     - ./build          #只要设定保存到当前目录下即可
+    #由于创建的build目录与保存路径名字均为build，因而创建的build文件夹会直接覆盖build路径而不会出现build文件夹下还有一个build文件夹的情况
+    #keep:true   保存指令,打开了此构建文件会保留至下一个流水线开始之前
+    #download:true 可供其他job下载
+    #browse:true   可直接从浏览器页面浏览
+  after_script: #script之后执行的脚本操作
+    - echo "This command after script"
+
+variables:
+  ALL_JOBS_VAR: "A default variable"
+
+build_job2:  #此job用于展示一个阶段可以包含多个工作(job)
+  stage: build
+  script:
+    - echo "This is the second build job"
+    - echo "'$aaa'"
+    - echo "'$ALL_JOBS_VAR'"
+
+s1:  
+  stage: s1
+  script:
+    - echo "1"
+
+s2:  
+  stage: s2
+  script:
+    - echo "1"
+
+s3:  
+  stage: s3
+  script:
+    - echo "1"
+
+s4:  
+  stage: s4
+  script:
+    - echo "1"
+
+s5:  
+  stage: s5
+  script:
+    - echo "1"
+
+s6:  
+  stage: s6
+  script:
+    - echo "1"
+
+
+test_job:
+  stage: test   #测试阶段
+  #image: gcc:latest
+  script:
+    - echo "This job tests something, but takes more time than test-job1."
+    - echo "After the echo commands complete, it runs the sleep command for 20 seconds"
+  #dependencies:
+    #- build_job            #若build_job打开了download:true，则会下载其用paths保存的文件
+  rules:
+    - if: '$aaa == "123456"'
+      when: on_success
+
+deploy-prod:
+  stage: deploy
+  script:
+    - echo "This job deploys something from the $CI_COMMIT_BRANCH branch."  #好像因为权限问题不能自己推送到自己仓库
+  #environment指定部署作业的环境名称
+  environment: testing    #testing 测试环境,production 正式环境
+  #dependencies:
+    #- build_job
+
+build_artifacts:
+  stage: build_artifacts
+  script:
+    - mkdir dist
+    - cd dist
+    - touch a.txt
+  artifacts:
+    paths:
+      - dist/
+show_artifacts:
+  stage: show_artifacts
+  dependencies:
+    - build_artifacts
+  script:
+    - ls dist
