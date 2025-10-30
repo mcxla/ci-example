@@ -17,8 +17,13 @@ jobs:
           ls ${{ github.workspace }}
       - run: echo "🍏 This job's status is ${{ job.status }}."
       - run: whoami
-
   Explore-GitHub-Action2:
     runs-on: ubuntu-latest
     steps:
       - run: echo "🎉 The job was automatically triggered by a ${{ github.event_name }} event."
+      - run: touch a.txt
+      - name: Upload a.txt as an artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: a-file
+          path: a.txt
